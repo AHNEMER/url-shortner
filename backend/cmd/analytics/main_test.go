@@ -23,6 +23,17 @@ func TestDuplicateLinkEventCountedOnce(t *testing.T) {
 	daySQL := `(now() AT TIME ZONE 'Asia/Riyadh')::date`
 	_ = db.QueryRow(ctx, `SELECT created FROM link_stats_daily WHERE day = `+daySQL).Scan(&before)
 
+	_, err := db.Exec(ctx, `CREATE TABLE IF NOT EXISTS links (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  code       text NOT NULL UNIQUE,
+  url        text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz
+)`)
+	if err != nil {
+		t.Fatalf("create links: %v", err)
+	}
+
 	if _, err := db.Exec(ctx, `
 		INSERT INTO links (code, url, expires_at) VALUES ($1, $2, NULL)
 	`, code, url); err != nil {
