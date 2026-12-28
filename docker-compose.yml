@@ -1,0 +1,119 @@
+services:
+  redis:
+    image: redis:8
+    ports: ["6379:6379"]
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+  db:
+    image: postgres:17
+    container_name: fold-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ahmed
+      POSTGRES_PASSWORD: "12345"
+      POSTGRES_DB: dev_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - fold_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ahmed -d dev_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  shortener:
+    build: { context: ./backend, args: { SERVICE: shortener } }
+    container_name: fold-shortener
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://ahmed:12345@db:5432/dev_db
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redirector:
+    build: { context: ./backend, args: { SERVICE: redirector } }
+    deploy: { replicas: 3 }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://ahmed:12345@db:5432/dev_db
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      CACHE: "on"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  analytics:
+    build:
+      context: ./backend
+      args: { SERVICE: analytics }
+    container_name: fold-analytics
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://ahmed:12345@db:5432/dev_db
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    ports:
+      - "8081:8081"
+    depends_on: [db, rabbitmq]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8081/api/analytics"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: ./frontend
+    container_name: fold-web
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      shortener:
+        condition: service_healthy
+      redirector:
+        condition: service_healthy
+      analytics:
+        condition: service_healthy
+
+  datadog:
+    image: registry.datadoghq.com/agent:7
+    environment:
+      DD_API_KEY: ${DD_API_KEY}
+      DD_SITE: ${DD_SITE}
+      DD_LOGS_ENABLED: "true"
+      DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc/:/host/proc/:ro
+      - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+
+volumes:
+  fold_pgdata:

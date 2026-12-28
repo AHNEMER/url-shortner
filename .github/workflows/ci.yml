@@ -1,0 +1,41 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17
+        env: { POSTGRES_USER: ahmed, POSTGRES_PASSWORD: ci, POSTGRES_DB: fold_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ahmed -d fold_test"
+          --health-interval 5s --health-retries 10
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgres://ahmed:ci@localhost:5432/fold_test?sslmode=disable
+      REDIS_URL: redis://localhost:6379/0   # same format as your .env.example
+    defaults:
+      run: { working-directory: backend }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: go vet ./...
+      - run: go test -p 1 ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 23 }
+      - run: npm ci
+      - run: npm run build

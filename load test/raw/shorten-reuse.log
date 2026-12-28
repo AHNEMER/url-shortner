@@ -1,0 +1,80 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: load test/loadtesting.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 25 max VUs, 50s max duration (incl. graceful stop):
+              * default: 25 looping VUs for 20s (gracefulStop: 30s)
+
+
+running (01.0s), 25/25 VUs, 375 complete and 0 interrupted iterations
+default   [   5% ] 25 VUs  01.0s/20s
+
+running (02.0s), 25/25 VUs, 800 complete and 0 interrupted iterations
+default   [  10% ] 25 VUs  02.0s/20s
+
+running (03.0s), 25/25 VUs, 1208 complete and 0 interrupted iterations
+default   [  15% ] 25 VUs  03.0s/20s
+
+running (04.0s), 25/25 VUs, 1629 complete and 0 interrupted iterations
+default   [  20% ] 25 VUs  04.0s/20s
+
+running (05.0s), 25/25 VUs, 2054 complete and 0 interrupted iterations
+default   [  25% ] 25 VUs  05.0s/20s
+
+running (06.0s), 25/25 VUs, 2483 complete and 0 interrupted iterations
+default   [  30% ] 25 VUs  06.0s/20s
+
+running (07.0s), 25/25 VUs, 2887 complete and 0 interrupted iterations
+default   [  35% ] 25 VUs  07.0s/20s
+
+running (08.0s), 25/25 VUs, 3312 complete and 0 interrupted iterations
+default   [  40% ] 25 VUs  08.0s/20s
+
+running (09.0s), 25/25 VUs, 3762 complete and 0 interrupted iterations
+default   [  45% ] 25 VUs  09.0s/20s
+
+running (10.0s), 25/25 VUs, 4162 complete and 0 interrupted iterations
+default   [  50% ] 25 VUs  10.0s/20s
+
+running (11.0s), 25/25 VUs, 4589 complete and 0 interrupted iterations
+default   [  55% ] 25 VUs  11.0s/20s
+
+running (12.0s), 25/25 VUs, 5037 complete and 0 interrupted iterations
+default   [  60% ] 25 VUs  12.0s/20s
+
+running (13.0s), 25/25 VUs, 5446 complete and 0 interrupted iterations
+default   [  65% ] 25 VUs  13.0s/20s
+
+running (14.0s), 25/25 VUs, 5871 complete and 0 interrupted iterations
+default   [  70% ] 25 VUs  14.0s/20s
+
+running (15.0s), 25/25 VUs, 6303 complete and 0 interrupted iterations
+default   [  75% ] 25 VUs  15.0s/20s
+
+running (16.0s), 25/25 VUs, 6765 complete and 0 interrupted iterations
+default   [  80% ] 25 VUs  16.0s/20s
+
+running (17.0s), 25/25 VUs, 7183 complete and 0 interrupted iterations
+default   [  85% ] 25 VUs  17.0s/20s
+
+running (18.0s), 25/25 VUs, 7621 complete and 0 interrupted iterations
+default   [  90% ] 25 VUs  18.0s/20s
+
+running (19.0s), 25/25 VUs, 8071 complete and 0 interrupted iterations
+default   [  95% ] 25 VUs  19.0s/20s
+
+running (20.0s), 25/25 VUs, 8521 complete and 0 interrupted iterations
+default   [ 100% ] 25 VUs  20.0s/20s
+
+CASE=shorten-reuse cache=off
+
+running (20.1s), 00/25 VUs, 8571 complete and 0 interrupted iterations
+default ✓ [ 100% ] 25 VUs  20s
